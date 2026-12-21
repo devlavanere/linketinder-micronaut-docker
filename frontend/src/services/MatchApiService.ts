@@ -1,8 +1,8 @@
 import type { ICurtidaResposta, IMatchCandidato, IMatchEmpresa } from '../models';
 
 export class MatchApiService {
-    private readonly CURTIDAS_URL = 'http://localhost:8080/api/curtidas';
-    private readonly MATCHES_URL = 'http://localhost:8080/api/matches';
+    private readonly CURTIDAS_URL = 'http://localhost:8084/api/curtidas';
+    private readonly MATCHES_URL = 'http://localhost:8084/api/matches';
 
     async candidatoCurteVaga(idCandidato: number, idVaga: number): Promise<ICurtidaResposta> {
         try {

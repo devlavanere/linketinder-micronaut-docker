@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Adicionar Competências - Linketinder</title>
+    <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div class="form-container">
+    <h2>Suas Competências</h2>
+    <p id="saudacao-candidato" style="color: #555; margin-bottom: 20px;"></p>
+
+    <form id="formCompetenciaNivel" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="form-group">
+            <label for="nomeCompetencia">Nome da Competência</label>
+            <input type="text" id="nomeCompetencia" list="lista-competencias-existentes" class="input-form" placeholder="Ex: Micronaut, Java, Groovy, TypeScript" required>
+            <datalist id="lista-competencias-existentes"></datalist>
+        </div>
+
+        <div class="form-group">
+            <label for="nivelCompetencia">Nível de Experiência</label>
+            <select id="nivelCompetencia" class="input-form" required>
+                <option value="BASICO">Básico</option>
+                <option value="MEDIO">Médio</option>
+                <option value="AVANCADO">Avançado</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-submit" style="width: 100%;">Adicionar Competência</button>
+    </form>
+
+    <div style="margin-top: 25px;">
+        <h3>Competências Vinculadas</h3>
+        <div id="minhas-competencias" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+            <span style="color: #666;">Nenhuma competência adicionada ainda.</span>
+        </div>
+    </div>
+
+    <div style="margin-top: 30px; display: flex; gap: 10px;">
+        <a href="/vagas.html" class="btn btn-empresa" style="flex: 1; text-align: center;">Concluir e Ver Vagas →</a>
+    </div>
+</div>
+<script type="module" src="/src/pages/cadastroCompetencias/cadastroCompetencias.ts"></script>
+</body>
+</html>

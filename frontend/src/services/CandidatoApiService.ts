@@ -2,7 +2,7 @@ import type { ICandidato } from '../models';
 import type { ICrudService } from './interfaces/ICrudService';
 
 export class CandidatoApiService implements ICrudService<ICandidato> {
-    private readonly API_URL = 'http://localhost:8080/api/candidatos';
+    private readonly API_URL = 'http://localhost:8081/api/candidatos';
 
     async listar(): Promise<ICandidato[]> {
         try {

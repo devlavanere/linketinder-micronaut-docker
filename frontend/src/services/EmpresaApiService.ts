@@ -2,7 +2,7 @@ import type { IEmpresa } from '../models';
 import type { ICrudService } from './interfaces/ICrudService';
 
 export class EmpresaApiService implements ICrudService<IEmpresa> {
-    private readonly API_URL = 'http://localhost:8080/api/empresas';
+    private readonly API_URL = 'http://localhost:8081/api/empresas';
 
     async listar(): Promise<IEmpresa[]> {
         try {

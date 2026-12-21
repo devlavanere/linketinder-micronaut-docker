@@ -2,7 +2,7 @@ import type { IUsuarioSessao } from '../models';
 import type { IAuthService } from './interfaces/IAuthService';
 
 export class AuthApiService implements IAuthService {
-    private readonly API_URL = 'http://localhost:8080/api/login';
+    private readonly API_URL = 'http://localhost:8081/api/login';
     private readonly SESSION_KEY = 'linketinder_session';
 
     async login(email: string, senha: string): Promise<IUsuarioSessao | null> {

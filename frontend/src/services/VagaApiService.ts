@@ -2,7 +2,7 @@ import type { IVaga } from '../models';
 import type { ICrudService } from './interfaces/ICrudService';
 
 export class VagaApiService implements ICrudService<IVaga> {
-    private readonly API_URL = 'http://localhost:8080/api/vagas';
+    private readonly API_URL = 'http://localhost:8083/api/vagas';
 
     async listar(): Promise<IVaga[]> {
         try {

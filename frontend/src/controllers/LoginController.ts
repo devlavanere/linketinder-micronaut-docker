@@ -31,7 +31,7 @@ export class LoginController {
                     }
                 } catch (erro) {
                     console.error('Erro ao realizar login:', erro);
-                    alert('Não foi possível conectar ao servidor. Verifique se o Tomcat está rodando.');
+                    alert('Não foi possível conectar ao servidor. Verifique se o microsserviço ms-cadastro (porta 8081) está rodando.');
                 }
             });
         }

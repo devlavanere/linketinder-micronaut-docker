@@ -1,7 +1,7 @@
 import type { IRecrutador, IRecrutadorCadastro } from '../models';
 
 export class RecrutadorApiService {
-    private readonly API_URL = 'http://localhost:8080/api/recrutadores';
+    private readonly API_URL = 'http://localhost:8081/api/recrutadores';
 
     async listarPorEmpresa(idEmpresa: number): Promise<IRecrutador[]> {
         try {
