@@ -1,0 +1,5 @@
+# Enable auto-env through the sdkman_auto_env config
+java=17.0.21.1+2-tem
+groovy=4.0.22
+micronaut=4.10.18
+gradle=8.14.9
