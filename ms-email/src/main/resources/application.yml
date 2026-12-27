@@ -1,0 +1,28 @@
+micronaut:
+  application:
+    name: ms-email
+  server:
+    port: 8085
+
+kafka:
+  enabled: ${KAFKA_ENABLED:true}
+  bootstrap:
+    servers: ${KAFKA_BOOTSTRAP_SERVERS:`localhost:29092`}
+
+datasources:
+  default:
+    url: "${DB_URL:`jdbc:postgresql://localhost:5432/linketinder_micronaut`}"
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    db-type: postgres
+    dialect: POSTGRES
+
+mail:
+  host: ${MAIL_HOST:localhost}
+  port: ${MAIL_PORT:1025}
+  from: ${MAIL_FROM:no-reply@linketinder.com}
+  username: ${MAIL_USERNAME:}
+  password: ${MAIL_PASSWORD:}
+  auth: ${MAIL_AUTH:false}
+  starttls: ${MAIL_STARTTLS:false}
