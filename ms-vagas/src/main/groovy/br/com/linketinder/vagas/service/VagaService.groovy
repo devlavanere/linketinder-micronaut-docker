@@ -1,17 +1,34 @@
 package br.com.linketinder.vagas.service
 
 import br.com.linketinder.vagas.dto.VagaResponseDTO
+import br.com.linketinder.vagas.event.NovaVagaEvent
+import br.com.linketinder.vagas.event.NovaVagaPublisher
 import br.com.linketinder.vagas.model.Vaga
 import br.com.linketinder.vagas.repository.IVagaRepository
+import io.micronaut.core.annotation.Nullable
+import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 @Singleton
 class VagaService {
 
+    private static final Logger LOG = LoggerFactory.getLogger(VagaService)
     private final IVagaRepository repository
+    private final NovaVagaPublisher eventPublisher
+
+    @Inject
+    VagaService(IVagaRepository repository, @Nullable NovaVagaPublisher eventPublisher) {
+        this.repository = repository
+        this.eventPublisher = eventPublisher
+    }
 
     VagaService(IVagaRepository repository) {
-        this.repository = repository
+        this(repository, null)
     }
 
     Vaga cadastrar(Vaga v) {
@@ -28,6 +45,7 @@ class VagaService {
         v.competencias = normalizarCompetencias(v.competencias) ?: []
 
         repository.inserir(v)
+        notificarNovaVaga(v)
         return v
     }
 
@@ -80,6 +98,26 @@ class VagaService {
         }
         if (!repository.deletar(idVaga)) {
             throw new NoSuchElementException("Nenhuma vaga encontrada com o ID ${idVaga}.")
+        }
+    }
+
+    private void notificarNovaVaga(Vaga v) {
+        if (eventPublisher == null) {
+            return
+        }
+        try {
+            NovaVagaEvent evento = new NovaVagaEvent(
+                    idVaga: v.id,
+                    idEmpresa: v.idEmpresa,
+                    nome: v.nome,
+                    descricao: v.descricao,
+                    competencias: v.competencias ?: [],
+                    local: v.local,
+                    dataHoraCriacao: LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
+            )
+            eventPublisher.publicar(evento)
+        } catch (Exception e) {
+            LOG.error("Vaga {} salva no banco, mas falhou ao publicar evento no Kafka: {}", v.id, e.message, e)
         }
     }
 
