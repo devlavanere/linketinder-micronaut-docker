@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:1E3A8A,100:2563EB&height=200&section=header&text=Linketinder&fontSize=56&fontColor=FFFFFF&fontAlignY=38&desc=Microsservi%C3%A7os%20Micronaut%20%7C%20Apache%20Kafka%20%7C%20Docker%20Compose&descSize=19&descAlignY=62" alt="Banner Linketinder Micronaut Docker" width="100%" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:1E3A8A,100:2563EB&height=200&section=header&text=Linketinder&fontSize=56&fontColor=FFFFFF&fontAlignY=38&desc=Microsservi%C3%A7os%20Micronaut%20%7C%20Kafka%20%7C%20Docker%20%7C%20Jenkins%20e%20Slack&descSize=18&descAlignY=62" alt="Banner Linketinder Micronaut Docker Jenkins" width="100%" />
 </p>
 
 <p align="center">
@@ -8,24 +8,42 @@
   <img src="https://img.shields.io/badge/Micronaut-4-111827?style=for-the-badge" alt="Micronaut 4" />
   <img src="https://img.shields.io/badge/Gradle-8-02303A?style=for-the-badge&logo=gradle&logoColor=white" alt="Gradle 8" />
   <img src="https://img.shields.io/badge/Apache%20Kafka-3.9%20(KRaft)-231F20?style=for-the-badge&logo=apachekafka&logoColor=white" alt="Apache Kafka 3.9" />
+  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
   <img src="https://img.shields.io/badge/Docker%20Compose-v2-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose v2" />
+  <img src="https://img.shields.io/badge/Jenkins-LTS%20Pipeline-D24939?style=for-the-badge&logo=jenkins&logoColor=white" alt="Jenkins LTS" />
+  <img src="https://img.shields.io/badge/Slack-Notifications-4A154B?style=for-the-badge&logo=slack&logoColor=white" alt="Slack Notifications" />
+  <img src="https://img.shields.io/badge/Testes-Spock%20(25%20passed)-22C55E?style=for-the-badge" alt="Spock Tests" />
   <img src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8" />
   <img src="https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 6" />
   <img src="https://img.shields.io/badge/Nginx-1.27-009639?style=for-the-badge&logo=nginx&logoColor=white" alt="Nginx 1.27" />
   <img src="https://img.shields.io/badge/Mailpit-SMTP%20UI-F97316?style=for-the-badge" alt="Mailpit" />
-  <img src="https://img.shields.io/badge/Testes-Spock-22C55E?style=for-the-badge" alt="Spock Tests" />
 </p>
 
-Plataforma **Linketinder** em arquitetura de microsserviços com **Micronaut 4**, **Groovy 4**, **PostgreSQL 16** e mensageria assíncrona via **Apache Kafka (modo KRaft)**, totalmente containerizada com **Docker** e **Docker Compose** para o desafio **ZG-Hero — Trilha K4-T4**.
+Plataforma **Linketinder** em arquitetura de microsserviços com **Micronaut 4**, **Groovy 4**, **PostgreSQL 16** e mensageria assíncrona via **Apache Kafka (modo KRaft)**, totalmente containerizada com **Docker** e **Docker Compose**, com **automação de testes unitários Spock via Jenkins e notificações no Slack** para os desafios **ZG-Hero — Trilhas K4-T4 e K4-T5**.
 
-Ao cadastrar uma nova vaga, o `ms-vagas` publica um evento JSON no tópico `novas-vagas` do Kafka. O novo microsserviço `ms-email` consome esse evento de forma assíncrona, consulta os candidatos cadastrados no PostgreSQL e dispara notificações por e-mail via SMTP (capturadas localmente pelo **Mailpit** para inspeção visual em navegador).
+Ao cadastrar uma nova vaga, o `ms-vagas` publica um evento JSON no tópico `novas-vagas` do Kafka. O microsserviço `ms-email` consome esse evento de forma assíncrona, consulta os candidatos cadastrados no PostgreSQL e dispara notificações por e-mail via SMTP (capturadas localmente pelo **Mailpit**). Em paralelo, a pipeline declarativa no **Jenkins** (`Jenkinsfile`) orquestra containers Docker isolados para validar todas as suítes **Spock** dos 5 microsserviços e envia relatórios individuais ao canal `#testes_unitarios` no **Slack**.
 
 ---
-## Arquitetura
+
+## Sumário
+
+* [Arquitetura da Plataforma](#arquitetura-da-plataforma)
+* [Automação de Testes Unitários (Jenkins + Docker + Slack — K4-T5)](#automação-de-testes-unitários-jenkins--docker--slack--k4-t5)
+* [Containers, Imagens e Portas](#containers-imagens-e-portas)
+* [Estrutura do Repositório](#estrutura-do-repositório)
+* [Tutorial Passo a Passo de Deploy em Docker](#tutorial-passo-a-passo-de-deploy-em-docker-para-iniciantes)
+* [Variáveis de Ambiente (`.env`)](#variáveis-de-ambiente-env)
+* [Endpoints Principais e Credenciais de Teste](#endpoints-principais-e-credenciais-de-teste)
+* [Testes Unitários (fora do Docker)](#testes-unitários-fora-do-docker)
+* [Solução de Problemas Comuns](#solução-de-problemas-comuns)
+* [Autor](#autor)
+
+---
+
+## Arquitetura da Plataforma
 
 A stack roda isolada na rede bridge interna `linketinder-net`. O frontend multi-página (8 telas HTML compiladas com Vite e servidas pelo Nginx) consome as APIs REST via HTTP, enquanto a notificação de novas vagas ocorre de forma desacoplada por eventos no Kafka.
 
@@ -50,7 +68,7 @@ flowchart LR
     EM -->|SMTP :1025| MP[mailpit<br/>Web UI :8025]
 ```
 
-### Fluxo assíncrono (Caso 1)
+### Fluxo assíncrono (K4-T4 — Caso 1)
 
 1. A empresa envia uma nova vaga via `POST http://localhost:8083/api/vagas`.
 2. O `ms-vagas` valida e persiste a vaga no PostgreSQL e, via `KafkaNovaVagaPublisher`, publica o evento `NovaVagaEvent` no tópico `novas-vagas` usando o `idVaga` como chave.
@@ -73,9 +91,102 @@ flowchart LR
 
 ---
 
+## Automação de Testes Unitários (Jenkins + Docker + Slack — K4-T5)
+
+Para a trilha **K4-T5**, o projeto conta com uma pipeline declarativa no **Jenkins** (`Jenkinsfile`) rodando em container (**Docker-out-of-Docker**), capaz de executar os testes unitários **Spock** de forma isolada por microsserviço ou em lote (`TODOS`), consolidar os relatórios XML no Jenkins e notificar automaticamente o canal `#testes_unitarios` no **Slack**.
+
+```mermaid
+flowchart LR
+    GH[GitHub<br/>feat/k4-t5-jenkins-pipeline] -->|Checkout SCM| JK[Jenkins LTS<br/>linketinder-jenkins :8080]
+    JK -->|Rede efêmera + init.sql| PG[(PostgreSQL 16<br/>linketinder-ci-pg)]
+    JK -->|docker build --target builder<br/>+ gradle test| MS[Containers Isolados<br/>ms-cadastro / ms-competencias<br/>ms-vagas / ms-curtidas / ms-email]
+    MS -->|JDBC| PG
+    MS -->|XML JUnit/Spock| TR[Jenkins Test Result<br/>25 testes / 0 falhas]
+    JK -->|Bot Token xoxb-| SL[Slack<br/>#testes_unitarios]
+    JK -->|post: cleanup| CL[Remove PG + Rede CI]
+```
+
+### Arquivos da Automação CI/CD
+
+| Arquivo | Responsabilidade |
+| :--- | :--- |
+| `jenkins/Dockerfile` | Imagem customizada baseada em `jenkins/jenkins:lts` com **Docker CLI** e **Python 3** (para leitura e sumarização dos relatórios XML) |
+| `docker-compose.jenkins.yml` | Sobe o container `linketinder-jenkins` na porta `8080` montando `/var/run/docker.sock`, volume persistente `jenkins_home` e rede Docker |
+| `Jenkinsfile` | Pipeline parametrizada que prepara o PostgreSQL efêmero, constrói e testa os containers dos microsserviços, publica resultados no Jenkins, envia o resumo ao Slack e remove toda a infraestrutura temporária no bloco `post` |
+
+### Etapas da Pipeline
+
+1. **Checkout SCM:** lê o `Jenkinsfile` e o código da branch diretamente do GitHub.
+2. **Preparar Ambiente de Testes (PostgreSQL):** cria uma rede exclusiva (`linketinder-ci-<BUILD_NUMBER>`), sobe `postgres:16-alpine`, aguarda prontidão real via TCP com `psql -h 127.0.0.1 -c "SELECT 1"` (evitando condições de corrida do `initdb`) e aplica `database/init.sql` com `ON_ERROR_STOP=1`.
+3. **Executar Testes Unitários nos Containers Docker:** para cada microsserviço selecionado, compila o estágio `builder` (`gradle:8-jdk17`) e executa `gradle test --rerun-tasks --no-daemon --console=plain` conectado ao PostgreSQL efêmero, com `KAFKA_ENABLED=false` e cache compartilhado no volume `linketinder-gradle-cache`.
+4. **Coleta de Resultados e Notificação:** extrai os relatórios XML com `docker cp`, publica no **Resultado dos testes** (*Test Result*) do Jenkins e envia um relatório formatado por microsserviço no Slack via `slackSend`.
+5. **Post Actions (Limpeza):** remove automaticamente o container `linketinder-ci-pg-<BUILD_NUMBER>` e a rede `linketinder-ci-<BUILD_NUMBER>`, independentemente do resultado.
+
+### Parâmetros da Tarefa no Jenkins
+
+| Parâmetro | Opções | Finalidade |
+| :--- | :--- | :--- |
+| `MICROSERVICO` | `TODOS`, `ms-cadastro`, `ms-competencias`, `ms-vagas`, `ms-curtidas`, `ms-email` | Permite validar um único serviço isoladamente (**Cenário 1**) ou todos os 5 em sequência |
+| `ENVIAR_SLACK` | `true` / `false` | Habilita ou desabilita o envio dos cards de relatório para o canal `#testes_unitarios` |
+
+### Cobertura Spock Validada na Pipeline (`TODOS`)
+
+| Microsserviço | Framework | Testes Spock | Ignorados | Falhas | Status |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `ms-cadastro` | Groovy + Spock | 7 | 0 | 0 | Aprovado |
+| `ms-competencias` | Groovy + Spock | 3 | 0 | 0 | Aprovado |
+| `ms-vagas` | Groovy + Spock | 6 | 0 | 0 | Aprovado |
+| `ms-curtidas` | Groovy + Spock | 7 | 0 | 0 | Aprovado |
+| `ms-email` | Groovy + Spock | 2 | 0 | 0 | Aprovado |
+| **Total (`TODOS`)** | — | **25** | **0** | **0** | **SUCESSO** |
+
+### Exemplo de Relatório Enviado ao Slack (`#testes_unitarios`)
+
+```text
+✅ Relatório de Testes Unitários — Linketinder
+Microsserviço: ms-cadastro
+Status: SUCESSO
+Data/Hora: 29/12/2026 15:09:43 (BRT)
+Tempo de Execução: 43.09s (suíte Spock: 0.84s)
+Número de Testes: 7 (ignorados: 0)
+Número de Falhas: 0
+Build Jenkins: #7 — http://localhost:8080/job/linketinder-testes-unitarios/7/
+```
+
+### Como Subir o Jenkins e Executar a Pipeline Localmente
+
+1. **Subir o servidor Jenkins em Docker:**
+   ```bash
+   docker compose -f docker-compose.jenkins.yml up -d --build
+   ```
+   Acesse **`http://localhost:8080`** e, na primeira inicialização, obtenha a senha inicial de desbloqueio com:
+   ```bash
+   docker exec linketinder-jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+   ```
+2. **Garantir os plugins necessários** (`Gerenciar Jenkins -> Plugins`):
+    * `Pipeline`, `Git`, `JUnit`, `Timestamper` e `Slack Notification`.
+3. **Configurar o aplicativo Slack** (`Gerenciar Jenkins -> Sistema -> Slack`):
+    * Criar uma credencial global do tipo **Secret text** com ID **`slack-token`** contendo o Bot token (`xoxb-...`) do aplicativo Slack (com escopo `chat:write` e adicionado ao canal `#testes_unitarios`). Nunca commitar o token no repositório.
+    * Preencher **Workspace**, selecionar a credencial `slack-token`, informar o **Default channel / member id** (`#testes_unitarios` ou o ID do canal), marcar **Custom slack app bot user**, clicar em **Test Connection** até confirmar `Success` e clicar em **Salvar**.
+4. **Criar a tarefa Pipeline (`linketinder-testes-unitarios`):**
+    * Clique em **Nova tarefa** → informe `linketinder-testes-unitarios` → selecione **Pipeline** → **OK**.
+    * Na seção **Pipeline**, configure:
+        * **Definition:** `Pipeline script from SCM`
+        * **SCM:** `Git`
+        * **Repository URL:** `https://github.com/devlavanere/linketinder-micronaut-docker.git`
+        * **Branch Specifier:** `*/feat/k4-t5-jenkins-pipeline`
+        * **Script Path:** `Jenkinsfile`
+    * Salve a tarefa e execute com **Construir agora** (a primeira carga registra os parâmetros) e, em seguida, utilize **Construir com Parâmetros** selecionando `ms-cadastro` (**Cenário 1**) ou `TODOS`.
+5. **Parar o Jenkins quando não estiver em uso:**
+   ```bash
+   docker compose -f docker-compose.jenkins.yml down
+   ```
+
+---
+
 ## Containers, Imagens e Portas
 
-A stack é composta por **9 containers**: **6 imagens customizadas** com `Dockerfile` multi-stage (tamanhos aproximados do build com `gradle:8-jdk17` → `eclipse-temurin:17-jre-alpine` e `node:24-slim` → `nginx:1.27-alpine`) e **3 imagens oficiais de infraestrutura**.
+A stack principal da aplicação é composta por **9 containers** (**6 imagens customizadas** com `Dockerfile` multi-stage e **3 imagens oficiais de infraestrutura**), complementada pelo container dedicado de CI/CD (`linketinder-jenkins`).
 
 | Serviço | Container | Imagem | Porta (Host → Container) | Responsabilidade |
 | :--- | :--- | :--- | :--- | :--- |
@@ -88,6 +199,7 @@ A stack é composta por **9 containers**: **6 imagens customizadas** com `Docker
 | `postgres` | `linketinder-postgres` | `postgres:16-alpine` | `5433 → 5432` | Banco PostgreSQL com volume `postgres_data` e seed via `database/init.sql` |
 | `kafka` | `linketinder-kafka` | `apache/kafka:3.9.0` | `29092 → 29092` | Broker Kafka em modo **KRaft** (sem ZooKeeper); porta interna `9092` |
 | `mailpit` | `linketinder-mailpit` | `axllent/mailpit:latest` | `8025 → 8025`, `1025 → 1025` | Servidor SMTP de testes (`1025`) e caixa de entrada web (`8025`) |
+| `jenkins` *(CI/CD)* | `linketinder-jenkins` | `linketinder/jenkins:lts` | `8080 → 8080`, `50000 → 50000` | Servidor Jenkins com Docker CLI e Python 3 (`docker-compose.jenkins.yml`) |
 
 > **Por que a porta `5433` no PostgreSQL?** Para evitar conflito caso já exista um PostgreSQL local instalado na porta `5432` da sua máquina. Dentro da rede Docker (`linketinder-net`), os microsserviços continuam acessando `postgres:5432`.
 
@@ -105,13 +217,18 @@ linketinder-micronaut-docker/
 │   ├── vite.config.js            # Entradas multi-página (8 arquivos HTML)
 │   ├── package.json
 │   └── *.html                    # index, login, cadastros, dashboard e vagas
-├── ms-cadastro/                  # Microsserviço Micronaut (8081) + Dockerfile
-├── ms-competencias/              # Microsserviço Micronaut (8082) + Dockerfile
-├── ms-vagas/                     # Microsserviço Micronaut (8083) + Producer Kafka + Dockerfile
-├── ms-curtidas/                  # Microsserviço Micronaut (8084) + Dockerfile
-├── ms-email/                     # Novo microsserviço Micronaut (8085) + Consumer Kafka + SMTP
+├── jenkins/
+│   └── Dockerfile                # Imagem Jenkins LTS com Docker CLI e Python 3
+├── ms-cadastro/                  # Microsserviço Micronaut (8081) + testes Spock + Dockerfile
+├── ms-competencias/              # Microsserviço Micronaut (8082) + testes Spock + Dockerfile
+├── ms-vagas/                     # Microsserviço Micronaut (8083) + Producer Kafka + testes Spock
+├── ms-curtidas/                  # Microsserviço Micronaut (8084) + testes Spock + Dockerfile
+├── ms-email/                     # Microsserviço Micronaut (8085) + Consumer Kafka + SMTP + Spock
 ├── .env.example                  # Modelo de variáveis de ambiente
-├── docker-compose.yml            # Orquestração completa dos 9 containers
+├── .sdkmanrc                     # Versões Java/Groovy/Gradle gerenciadas com SDKMAN!
+├── Jenkinsfile                   # Pipeline declarativa parametrizada (CI/CD + Slack)
+├── docker-compose.jenkins.yml    # Orquestração dedicada do servidor Jenkins
+├── docker-compose.yml            # Orquestração completa dos 9 containers da plataforma
 └── README.md
 ```
 
@@ -131,7 +248,7 @@ Se você nunca executou uma aplicação com Docker antes, siga os passos abaixo 
 
 * **Git** instalado.
 * **Docker Engine** e **Docker Compose v2** (plugin `docker compose`).
-    * *Ambiente validado neste projeto:* Docker `29.1.3` e Docker Compose `2.40.3` (Linux / Ubuntu 24.04).
+    * *Ambiente validado neste projeto:* Docker `29.1.3` e Docker Compose `2.40.3` (Linux).
 * No Windows/macOS, basta instalar e deixar aberto o **Docker Desktop**.
 
 Confira no terminal se o Docker está ativo:
@@ -153,6 +270,12 @@ git clone [https://github.com/devlavanere/linketinder-micronaut-docker.git](http
 cd linketinder-micronaut-docker
 ```
 
+Para testar especificamente a branch da entrega **K4-T5**:
+
+```bash
+git checkout feat/k4-t5-jenkins-pipeline
+```
+
 ### Passo 2 — Criar o arquivo `.env`
 
 O projeto já traz um modelo pronto chamado `.env.example`. Basta copiá-lo para `.env`:
@@ -168,7 +291,7 @@ cp .env.example .env
 No Linux/macOS, verifique se nenhum programa local está ocupando as portas da stack:
 
 ```bash
-ss -tulpn | grep -E ':(5173|8081|8082|8083|8084|8085|8025|1025|5433|29092) ' || echo "Todas as portas livres!"
+ss -tulpn | grep -E ':(5173|8080|8081|8082|8083|8084|8085|8025|1025|5433|29092) ' || echo "Todas as portas livres!"
 ```
 
 Se alguma porta aparecer em uso, pare o serviço local correspondente antes de continuar.
@@ -256,8 +379,9 @@ docker exec -e PGPASSWORD=linketinder_pass linketinder-postgres \
 
 | Objetivo | Comando |
 | :--- | :--- |
-| Parar e remover containers (mantendo dados do banco) | `docker compose down` |
+| Parar e remover containers da plataforma (mantendo dados do banco) | `docker compose down` |
 | Parar tudo e **apagar o volume do banco** (recria pelo `init.sql`) | `docker compose down -v` |
+| Subir ou parar o servidor Jenkins isoladamente | `docker compose -f docker-compose.jenkins.yml up -d` / `down` |
 | Reconstruir apenas um serviço após alterar código | `docker compose build ms-vagas && docker compose up -d ms-vagas` |
 | Reiniciar um container | `docker compose restart ms-email` |
 | Ver logs de um serviço específico | `docker compose logs --tail=80 ms-vagas` |
@@ -292,6 +416,7 @@ docker exec -e PGPASSWORD=linketinder_pass linketinder-postgres \
 ### Rotas verificadas
 
 * **Frontend (`http://localhost:5173`):** `index.html`, `login.html`, `cadastro-candidato.html`, `cadastro-competencias.html`, `cadastro-empresa.html`, `cadastro-recrutador.html`, `dashboard.html`, `vagas.html`.
+* **Jenkins UI:** `http://localhost:8080`
 * **Mailpit UI:** `http://localhost:8025`
 * **`ms-cadastro` (`:8081`):** `GET /api/candidatos`
 * **`ms-competencias` (`:8082`):** `GET /api/competencias`
@@ -303,14 +428,15 @@ docker exec -e PGPASSWORD=linketinder_pass linketinder-postgres \
 
 ## Testes Unitários (fora do Docker)
 
-Os microsserviços `ms-vagas` e `ms-email` possuem `src/test/resources/application-test.yml` com `kafka.enabled: false`, permitindo executar os testes Spock sem precisar subir o Kafka:
+Além da execução automatizada pelo Jenkins, os testes Spock podem ser executados localmente contra um PostgreSQL ativo (`kafka.enabled: false` em `application-test.yml`):
 
 ```bash
 export DB_USER=postgres
 export DB_PASSWORD='sua_senha_do_postgres_local'
 
-(cd ms-vagas && ./gradlew test --rerun-tasks)
-(cd ms-email && ./gradlew test --rerun-tasks)
+for svc in ms-cadastro ms-competencias ms-vagas ms-curtidas ms-email; do
+  (cd "$svc" && ./gradlew test --rerun-tasks)
+done
 ```
 
 ---
@@ -322,6 +448,9 @@ export DB_PASSWORD='sua_senha_do_postgres_local'
   sudo usermod -aG docker $USER
   newgrp docker
   ```
+* **`HTTP ERROR 403 No valid crumb was included in the request` no Jenkins:** desative o tradutor automático do navegador em `http://localhost:8080`, force o recarregamento com `Ctrl + Shift + R` (sem misturar `localhost` e `127.0.0.1`) e, se persistir em ambiente Docker, ative **Enable proxy compatibility** em `Gerenciar Jenkins -> Segurança -> CSRF Protection`.
+* **`Client error: the credential with the provided ID () could not be found` no Slack do Jenkins:** verifique se a credencial `slack-token` foi cadastrada como **Secret text**, selecione-a manualmente no campo **Credential** do bloco Slack e confirme que o aplicativo bot já foi adicionado ao canal `#testes_unitarios`.
+* **`FATAL: database "linketinder_micronaut" does not exist` na subida do PostgreSQL de testes:** já mitigado no `Jenkinsfile` substituindo `pg_isready` pela verificação real via TCP (`psql -h 127.0.0.1 -c "SELECT 1"`), garantindo que o `initdb` finalize antes de aplicar `database/init.sql`.
 * **`FATAL: password authentication failed for user "postgres"`:** o Docker Compose dá prioridade a variáveis exportadas no shell sobre o `.env`, e o PostgreSQL aplica `POSTGRES_PASSWORD` apenas na primeira criação do volume `postgres_data`. Se `DB_PASSWORD` tiver sido exportada anteriormente no terminal, limpe a variável e recrie o volume:
   ```bash
   unset DB_PASSWORD
@@ -336,8 +465,6 @@ export DB_PASSWORD='sua_senha_do_postgres_local'
 
 ## Autor
 
-**Michel Lavanere Sampaio**  
-GitHub: [@devlavanere](https://github.com/devlavanere)  
-Repositório: [devlavanere/linketinder-micronaut-docker](https://github.com/devlavanere/linketinder-micronaut-docker)
+**Michel Lavanere Sampaio**
 
-Projeto desenvolvido no contexto do programa **Acelera ZG — Desafio ZG-Hero (Trilha K4-T4)**. Uso educacional; consulte o repositório para informações sobre licença.
+Projeto desenvolvido no contexto do programa **Acelera ZG — Desafio ZG-Hero (Trilhas K4-T4 e K4-T5)**. Uso educacional; consulte o repositório para informações sobre licença.
