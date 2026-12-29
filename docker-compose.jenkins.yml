@@ -1,0 +1,21 @@
+services:
+  jenkins:
+    image: linketinder/jenkins:1.0
+    build:
+      context: ./jenkins
+    container_name: linketinder-jenkins
+    restart: unless-stopped
+    # Uso local para acesso direto ao /var/run/docker.sock sem erro de permissão
+    user: root
+    environment:
+      TZ: America/Fortaleza
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=true -Xms256m -Xmx768m"
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:
