@@ -58,15 +58,19 @@ pipeline {
 
                     echo "Aguardando PostgreSQL de testes ficar pronto..."
                     for i in $(seq 1 30); do
-                        if docker exec "${PG_CONTAINER}" pg_isready -U "${DB_USER}" -d "${DB_NAME}" >/dev/null 2>&1; then
+                        if docker exec -e PGPASSWORD="${DB_PASSWORD}" "${PG_CONTAINER}" psql -h 127.0.0.1 -U "${DB_USER}" -d "${DB_NAME}" -c "SELECT 1" >/dev/null 2>&1; then
                             break
                         fi
                         sleep 1
                     done
+                    docker exec -e PGPASSWORD="${DB_PASSWORD}" "${PG_CONTAINER}" psql -h 127.0.0.1 -U "${DB_USER}" -d "${DB_NAME}" -c "SELECT 1" >/dev/null || {
+                        docker logs "${PG_CONTAINER}" || true
+                        exit 1
+                    }
 
                     if [ -f database/init.sql ]; then
                         docker cp database/init.sql "${PG_CONTAINER}:/tmp/init.sql"
-                        docker exec "${PG_CONTAINER}" psql -U "${DB_USER}" -d "${DB_NAME}" -f /tmp/init.sql >/dev/null
+                        docker exec -e PGPASSWORD="${DB_PASSWORD}" "${PG_CONTAINER}" psql -h 127.0.0.1 -U "${DB_USER}" -d "${DB_NAME}" -v ON_ERROR_STOP=1 -f /tmp/init.sql >/dev/null
                         echo "Schema inicial aplicado a partir de database/init.sql."
                     fi
                 '''
